@@ -1,0 +1,85 @@
+# =============================================================================
+# IEEE 1801 UPF Power Intent — Lumina-IoT-130 SoC (IHP SG13G2 1.2V / SKY130 1.8V)
+# =============================================================================
+upf_version 2.1
+
+set_design_top lte_iot_soc_top
+
+create_supply_port VDD_AON -direction in
+create_supply_port VSS     -direction in
+
+create_supply_net VDD_AON
+create_supply_net VDD_BB_SW
+create_supply_net VSS
+
+connect_supply_net VDD_AON -ports {VDD_AON}
+connect_supply_net VSS     -ports {VSS}
+
+# PD_AON: Always-On RTC, PSM/eDRX PMU, Wake Latch
+create_power_domain PD_AON -include_scope
+set_domain_supply_net PD_AON -primary_power_net VDD_AON -primary_ground_net VSS
+
+# PD_BB: Switchable PicoRISC-V CPU, Wishbone Peripherals & 4G/5G LTE Accelerators
+create_power_domain PD_BB -elements {
+    u_cpu
+    u_wb_ic
+    u_sram
+    u_bootrom
+    u_gpio
+    u_intc
+    u_dma
+    u_i2c
+    u_spi_master
+    u_timer
+    u_debug
+    u_usim
+    u_aes128
+    u_ble_radio
+    u_sf_router
+    u_autoseq8
+    u_gps_1pps
+    u_uart_dual
+    u_lte_modem/u_dfe_dcoc
+    u_lte_modem/u_npss_sync
+    u_lte_modem/u_fft128
+    u_lte_modem/u_fec_codec
+    u_lte_modem/u_tx_crc
+    u_lte_modem/u_rx_crc
+    u_lte_modem/u_gold_scrambler
+    u_lte_modem/u_tx_mod
+}
+set_domain_supply_net PD_BB -primary_power_net VDD_BB_SW -primary_ground_net VSS
+
+create_power_switch SW_PD_BB \
+    -domain PD_BB \
+    -input_supply_port  {in  VDD_AON} \
+    -output_supply_port {out VDD_BB_SW} \
+    -control_port       {ctrl u_lte_modem/u_pmu_aon/pmu_bb_pwr_en} \
+    -on_state           {ON  in {ctrl}} \
+    -off_state          {OFF {!ctrl}}
+
+set_isolation ISO_PD_BB \
+    -domain PD_BB \
+    -isolation_power_net  VDD_AON \
+    -isolation_ground_net VSS \
+    -clamp_value 0 \
+    -applies_to outputs \
+    -isolation_signal u_lte_modem/u_pmu_aon/pmu_bb_iso_en \
+    -isolation_sense  high \
+    -location parent
+
+set_retention RET_PD_BB \
+    -domain PD_BB \
+    -retention_power_net  VDD_AON \
+    -retention_ground_net VSS \
+    -save_signal    {u_lte_modem/u_pmu_aon/pmu_bb_ret_en high} \
+    -restore_signal {u_lte_modem/u_pmu_aon/pmu_bb_ret_en low}
+
+add_port_state VDD_AON      -state {ON_1V2 1.20}
+add_port_state SW_PD_BB/out -state {ON_1V2 1.20} -state {OFF off}
+add_port_state VSS          -state {GND 0.00}
+
+create_pst PST_LUMINA_SOC -supplies {VDD_AON SW_PD_BB/out VSS}
+add_pst_state ACTIVE_MODE -pst PST_LUMINA_SOC -state {ON_1V2 ON_1V2 GND}
+add_pst_state EDRX_MODE   -pst PST_LUMINA_SOC -state {ON_1V2 ON_1V2 GND}
+add_pst_state PSM_SLEEP   -pst PST_LUMINA_SOC -state {ON_1V2 OFF    GND}

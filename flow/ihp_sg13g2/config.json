@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "version": 3,
+    "flow": "Classic"
+  },
+  "DESIGN_NAME": "lte_iot_soc_top",
+  "PDK": "ihp-sg13g2",
+  "STD_CELL_LIBRARY": "sg13g2_stdcell",
+
+  "VERILOG_FILES": [
+    "dir::../../rtl/pdk/icg_cell.v",
+    "dir::../../rtl/pdk/clk_mux_glitchfree.v",
+    "dir::../../rtl/pdk/clk_gen_scalable.v",
+    "dir::../../rtl/pdk/sram_128x32.v",
+    "dir::../../rtl/lte_pmu_aon.v",
+    "dir::../../rtl/lte_spi_regfile.v",
+    "dir::../../rtl/lte_dfe_dcoc.v",
+    "dir::../../rtl/lte_npss_sync.v",
+    "dir::../../rtl/lte_fft128.v",
+    "dir::../../rtl/lte_fec_codec.v",
+    "dir::../../rtl/lte_crc.v",
+    "dir::../../rtl/lte_gold_scrambler.v",
+    "dir::../../rtl/lte_tx_mod.v",
+    "dir::../../rtl/lte_iot_asic_top.v",
+    "dir::../../rtl/soc/picorv32_lite.v",
+    "dir::../../rtl/soc/wb_sram.v",
+    "dir::../../rtl/soc/wb_bootrom.v",
+    "dir::../../rtl/soc/wb_interconnect.v",
+    "dir::../../rtl/soc/wb_gpio.v",
+    "dir::../../rtl/soc/wb_intc.v",
+    "dir::../../rtl/soc/wb_dma.v",
+    "dir::../../rtl/soc/wb_i2c.v",
+    "dir::../../rtl/soc/wb_spi_master.v",
+    "dir::../../rtl/soc/wb_timer.v",
+    "dir::../../rtl/soc/wb_debug_console.v",
+    "dir::../../rtl/soc/wb_usim.v",
+    "dir::../../rtl/soc/wb_aes128.v",
+    "dir::../../rtl/soc/wb_ble_radio.v",
+    "dir::../../rtl/soc/wb_sf_router.v",
+    "dir::../../rtl/soc/wb_autoseq8.v",
+    "dir::../../rtl/soc/aon_ulp_ctrl.v",
+    "dir::../../rtl/soc/wb_gps_1pps.v",
+    "dir::../../rtl/soc/uart_channel.v",
+    "dir::../../rtl/soc/wb_uart_dual.v",
+    "dir::../../rtl/lte_iot_soc_top.v"
+  ],
+  "VERILOG_DEFINES": [
+    "PDK_SG13G2",
+    "SYNTHESIS"
+  ],
+
+  "CLOCK_PORT": "clk_bb",
+  "CLOCK_PERIOD": 65.10,
+  "PNR_SDC_FILE": "dir::constraints.sdc",
+  "SIGNOFF_SDC_FILE": "dir::constraints.sdc",
+
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 1750, 1750],
+  "FP_PIN_ORDER_CFG": "dir::pin_order.cfg",
+  "PL_TARGET_DENSITY_PCT": 52,
+
+  "SYNTH_STRATEGY": "AREA 0",
+  "SYNTH_AUTONAME": true,
+  "CTS_CLK_MAX_WIRE_LENGTH": 250,
+  "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "RUN_POST_GRT_RESIZER_TIMING": true,
+  "GRT_ALLOW_CONGESTION": false,
+
+  "COMMENT_HARD_SRAM_MACROS": "Swap wb_sram and FFT banks for RM_IHPSG13_1P_1024x32_c2_bm_bist / RM_IHPSG13_1P_256x32_c2_bm_bist hard macros prior to foundry tapeout.",
+  "MACROS_TEMPLATE": {
+    "RM_IHPSG13_1P_1024x32_c2_bm_bist": {
+      "gds": ["pdk_dir::libs.ref/sg13g2_sram/gds/RM_IHPSG13_1P_1024x32_c2_bm_bist.gds"],
+      "lef": ["pdk_dir::libs.ref/sg13g2_sram/lef/RM_IHPSG13_1P_1024x32_c2_bm_bist.lef"],
+      "lib": {
+        "*_typ_1p20V_25C": ["pdk_dir::libs.ref/sg13g2_sram/lib/RM_IHPSG13_1P_1024x32_c2_bm_bist_typ_1p20V_25C.lib"]
+      },
+      "verilog": ["pdk_dir::libs.ref/sg13g2_sram/verilog/RM_IHPSG13_1P_1024x32_c2_bm_bist.v"]
+    }
+  }
+}

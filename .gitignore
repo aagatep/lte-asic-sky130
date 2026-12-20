@@ -1,0 +1,24 @@
+# Build artifacts & simulation outputs
+build/
+runs/
+*.vcd
+*.vvp
+*.elf
+*.bin
+*.dis
+*.hex
+*.log
+*.fst
+
+# Local downloaded toolchains & Python virtual environments
+tools/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / editor metadata
+.DS_Store
+*.swp
+*~

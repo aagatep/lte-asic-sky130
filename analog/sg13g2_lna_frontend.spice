@@ -1,0 +1,66 @@
+* =============================================================================
+* Reference Mixed-Signal RF Front-End (800 MHz LTE Band 20 / NB-IoT)
+* Target PDK: IHP SG13G2 (130nm SiGe BiCMOS, 1.2V Supply)
+* Topology:   Inductively Degenerated SiGe HBT Cascode LNA + Passive I/Q Mixer
+* Simulator:  ngspice (requires IHP SG13G2 PDK model card for full PDK run,
+*             includes standalone behavioral HBT fallback for quick AC test)
+* =============================================================================
+
+.title Lumina-IoT-130 SG13G2 800MHz SiGe HBT LNA + Zero-IF I/Q Mixer
+
+* Uncomment for real IHP SG13G2 PDK corner simulation:
+* .lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib" hbt_typ
+* .lib "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib" mos_tt
+
+* Standalone approximate SiGe HBT & 130nm NMOS models for portable ngspice checks
+.model npn13g2_approx NPN (IS=1e-16 BF=250 VAF=60 RB=12 RE=1.5 RC=8 CJE=18f CJC=10f TF=0.6p)
+.model nmos130_sw     NMOS (LEVEL=1 VTO=0.35 KP=220u LAMBDA=0.05)
+
+* Supply & Bias (Gated by pmu_rf_en in full chip)
+VDD     vdd     0   DC 1.2
+VBIAS1  vb1     0   DC 0.78
+VBIAS2  vb2     0   DC 1.10
+
+* 50-ohm RF Antenna Input @ 806 MHz (LTE Band 20 Downlink)
+VRF     rf_src  0   DC 0 AC 1.0 SIN(0 1m 806e6)
+RS      rf_src  rf_in 50
+
+* Input Impedance Matching Network (50 ohm @ 806 MHz)
+C_BLK   rf_in   n_g   10p
+L_B     n_g     n_b1  12n
+R_BIAS  vb1     n_b1  4.7k
+
+* Cascode SiGe HBT LNA (~1.4 mA -> 1.68 mW @ 1.2V)
+Q_LNA1  n_cas   n_b1  n_e1  0  npn13g2_approx
+L_E     n_e1    0     1.2n
+
+Q_LNA2  rf_out  vb2   n_cas 0  npn13g2_approx
+L_LOAD  vdd     rf_out 18n
+C_LOAD  rf_out  0     1.6p
+R_LOAD  vdd     rf_out 600
+
+* AC Coupling to Zero-IF Passive Quadrature Mixer
+C_MIX   rf_out  mix_in 2p
+
+* Quadrature LO Clocks (25% duty cycle @ 806 MHz)
+VLO_I   lo_i    0   PULSE(0 1.2 0       50p 50p 310p 1.2407n)
+VLO_Q   lo_q    0   PULSE(0 1.2 310.17p 50p 50p 310p 1.2407n)
+
+* Passive NMOS I/Q Switching Mixers -> 110 kHz Baseband Anti-Alias Filter
+M_MIXI  bb_i    lo_i  mix_in 0 nmos130_sw W=12u L=0.13u
+M_MIXQ  bb_q    lo_q  mix_in 0 nmos130_sw W=12u L=0.13u
+
+* Baseband TIA / RC Anti-Aliasing Filter (fc ~= 120 kHz for 180 kHz NB-IoT)
+R_BBI   bb_i    0   10k
+C_BBI   bb_i    0   130p
+R_BBQ   bb_q    0   10k
+C_BBQ   bb_q    0   130p
+
+.control
+  op
+  ac dec 50 100Meg 2G
+  meas ac gain_806M FIND vdb(rf_out) AT=806e6
+  print gain_806M
+.endc
+
+.end

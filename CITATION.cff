@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Lumina-IoT-130: Open-Source 4G/5G LTE-M/NB-IoT + BLE + PicoRISC-V Ultra-Low-Power SoC ASIC (SKY130A / IHP SG13G2)"
+message: "If this ASIC architecture, RTL, firmware, verification suite, or tapeout flow benefits your research, engineering efforts, or chip designs, please cite this work from aagatep."
+type: software
+authors:
+  - alias: aagatep
+    name: "aagatep"
+repository-code: "https://github.com/aagatep/lte-asic-sky130"
+url: "https://github.com/aagatep/lte-asic-sky130"
+license: MIT
+keywords:
+  - ASIC
+  - SKY130
+  - IHP-SG13G2
+  - LTE-M
+  - NB-IoT
+  - 5G-mMTC
+  - BLE
+  - BLE-Audio
+  - RISC-V
+  - Wishbone
+  - Open-Source-Silicon
+  - Yosys
+  - LibreLane
+date-released: "2026-12-20"

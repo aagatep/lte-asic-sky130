@@ -1,0 +1,64 @@
+# =============================================================================
+# Yosys Synthesis & Pre-Tapeout Structural Audit Script — Lumina-IoT-130 SoC
+# Models hard foundry SRAM macros (wb_sram 16 KB, sram_128x32 FFT banks) as
+# blackboxes (matching IHP SG13G2 / SKY130A tapeout macro swap) so logic-only
+# standard-cell synthesis, zero-latch checking, and gate-level netlist export
+# run cleanly and accurately.
+# Usage: yosys -s flow/scripts/synth_check.ys
+# =============================================================================
+
+read_verilog -DSYNTHESIS rtl/pdk/icg_cell.v
+read_verilog -DSYNTHESIS rtl/pdk/clk_mux_glitchfree.v
+read_verilog -DSYNTHESIS rtl/pdk/clk_gen_scalable.v
+read_verilog -DSYNTHESIS rtl/pdk/sram_128x32.v
+read_verilog -DSYNTHESIS rtl/lte_pmu_aon.v
+read_verilog -DSYNTHESIS rtl/lte_spi_regfile.v
+read_verilog -DSYNTHESIS rtl/lte_dfe_dcoc.v
+read_verilog -DSYNTHESIS rtl/lte_npss_sync.v
+read_verilog -DSYNTHESIS rtl/lte_fft128.v
+read_verilog -DSYNTHESIS rtl/lte_fec_codec.v
+read_verilog -DSYNTHESIS rtl/lte_crc.v
+read_verilog -DSYNTHESIS rtl/lte_gold_scrambler.v
+read_verilog -DSYNTHESIS rtl/lte_tx_mod.v
+read_verilog -DSYNTHESIS rtl/lte_iot_asic_top.v
+read_verilog -DSYNTHESIS rtl/soc/picorv32_lite.v
+read_verilog -DSYNTHESIS rtl/soc/wb_sram.v
+read_verilog -DSYNTHESIS rtl/soc/wb_bootrom.v
+read_verilog -DSYNTHESIS rtl/soc/wb_interconnect.v
+read_verilog -DSYNTHESIS rtl/soc/wb_gpio.v
+read_verilog -DSYNTHESIS rtl/soc/wb_intc.v
+read_verilog -DSYNTHESIS rtl/soc/wb_dma.v
+read_verilog -DSYNTHESIS rtl/soc/wb_i2c.v
+read_verilog -DSYNTHESIS rtl/soc/wb_spi_master.v
+read_verilog -DSYNTHESIS rtl/soc/wb_timer.v
+read_verilog -DSYNTHESIS rtl/soc/wb_debug_console.v
+read_verilog -DSYNTHESIS rtl/soc/wb_usim.v
+read_verilog -DSYNTHESIS rtl/soc/wb_aes128.v
+read_verilog -DSYNTHESIS rtl/soc/wb_ble_radio.v
+read_verilog -DSYNTHESIS rtl/soc/wb_sf_router.v
+read_verilog -DSYNTHESIS rtl/soc/wb_autoseq8.v
+read_verilog -DSYNTHESIS rtl/soc/aon_ulp_ctrl.v
+read_verilog -DSYNTHESIS rtl/soc/wb_gps_1pps.v
+read_verilog -DSYNTHESIS rtl/soc/uart_channel.v
+read_verilog -DSYNTHESIS rtl/soc/wb_uart_dual.v
+read_verilog -DSYNTHESIS rtl/lte_iot_soc_top.v
+
+# Treat foundry hard SRAM & ICG leaf cells as blackboxes during logic synthesis
+blackbox wb_sram
+blackbox sram_128x32
+blackbox icg_cell
+
+hierarchy -check -top lte_iot_soc_top
+proc
+opt_expr
+opt_clean
+check -noinit -assert
+opt -fast
+memory -nomap
+opt_clean
+techmap
+opt -fast
+abc -g AND,NAND,OR,NOR,XOR,XNOR,MUX
+opt_clean
+stat
+write_verilog -noattr build/lte_iot_soc_synth.v
